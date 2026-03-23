@@ -21,6 +21,11 @@ export default defineConfig({
   server: {
     host: true,
   },
+  security: {
+    allowedDomains: [
+      { hostname: "mre.local", protocol: "https:" },
+    ]
+  },
   vite: {
     server: {
       // Allow the local domain through Vite's host-header security check.
