@@ -1,0 +1,9 @@
+{
+	# Use Caddy's internal CA — no ACME required.
+	# Trust the cert with: docker compose exec caddy caddy trust
+	local_certs
+}
+
+mre.local {
+	reverse_proxy astro:4321
+}

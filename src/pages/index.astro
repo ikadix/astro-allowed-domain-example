@@ -1,0 +1,62 @@
+---
+const origin = Astro.request.headers.get("origin");
+const xForwardedProto = Astro.request.headers.get("x-forwarded-proto");
+const urlOrigin = Astro.url.origin;
+
+const match = origin === urlOrigin;
+---
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Astro 6 CSRF + Reverse Proxy Bug</title>
+  <style>
+    body { font-family: monospace; max-width: 700px; margin: 2rem auto; padding: 0 1rem; }
+    table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+    td, th { border: 1px solid #ccc; padding: 0.5rem 1rem; text-align: left; }
+    .fail { color: crimson; font-weight: bold; }
+    .pass { color: green; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Astro 6 CSRF + Reverse Proxy</h1>
+
+  <h2>Request diagnostics</h2>
+  <table>
+    <tr>
+      <th>context.url.origin</th>
+      <td>{urlOrigin}</td>
+    </tr>
+    <tr>
+      <th>Origin header</th>
+      <td>{origin ?? <em>(none — GET request)</em>}</td>
+    </tr>
+    <tr>
+      <th>X-Forwarded-Proto</th>
+      <td>{xForwardedProto ?? <em>(none)</em>}</td>
+    </tr>
+    <tr>
+      <th>Origins match?</th>
+      <td class={origin ? (match ? "pass" : "fail") : ""}>
+        {origin ? (match ? "yes — POST will succeed" : "no — POST will 403") : "n/a"}
+      </td>
+    </tr>
+  </table>
+
+  <h2>Reproduce</h2>
+  <p>
+    Submit this form. Because <code>context.url.origin</code> is built with
+    <code>http://</code> (Vite has no HTTPS config) but the browser sends
+    <code>Origin: https://</code> (Caddy terminates TLS), the
+    <code>checkOrigin</code> middleware returns 403.
+  </p>
+  <form method="POST">
+    <button type="submit">POST form (expect 403)</button>
+  </form>
+
+  <h2>Or with curl (skips cert check)</h2>
+  <pre>curl -kv --resolve mre.local:443:127.0.0.1 \
+  -X POST https://mre.local/ \
+  -H "Content-Type: application/x-www-form-urlencoded" \
+  -d "name=test"</pre>
+</body>
+</html>
