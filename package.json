@@ -6,6 +6,6 @@
   },
   "dependencies": {
     "astro": "6.0.8",
-    "@astrojs/node": "10.0.3"
+    "@astrojs/node": "10.0.5"
   }
 }
