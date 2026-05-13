@@ -5,7 +5,7 @@
     "dev": "astro dev"
   },
   "dependencies": {
-    "astro": "6.0.8",
+    "astro": "6.1.10",
     "@astrojs/node": "10.0.3"
   }
 }
